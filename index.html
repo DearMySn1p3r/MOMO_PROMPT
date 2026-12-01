@@ -115,7 +115,7 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
 .gtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px}
 .gtrack::-webkit-scrollbar{display:none}
 .gtrack img{flex:0 0 100%;width:100%;scroll-snap-align:center;max-height:76vh;object-fit:contain;display:block;background:var(--tint)}
-.gbtn{position:absolute;top:50%;translate:0 -50%;width:34px;height:34px;border:0;border-radius:99px;background:rgba(255,255,255,.85);color:var(--deep);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px -6px rgba(240,80,138,.6)}
+.gbtn{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:99px;background:rgba(255,255,255,.85);color:var(--deep);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px -6px rgba(240,80,138,.6)}
 .gprev{left:8px}.gnext{right:8px}
 .gdots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
 .gdots span{width:7px;height:7px;border-radius:50%;background:#F4C9D8;box-shadow:0 0 0 1px rgba(240,80,138,.25);cursor:pointer}
@@ -233,11 +233,11 @@ function wireGallery(root) {
 }
 const gOf = k => /남캐|남자/.test(k) ? 'm' : /여캐|여자/.test(k) ? 'f' : '';
 const hasMF = p => p.parts.some(x => gOf(x.k) === 'm') && p.parts.some(x => gOf(x.k) === 'f');
-const gText = (p, g) => p.parts.filter(x => !gOf(x.k) || gOf(x.k) === g).map(x => x.v).join('\n');
+const gText = (p, g) => p.parts.filter(x => !gOf(x.k) || gOf(x.k) === g).map(x => x.v.trim()).join(' ');
 const SORTS = [['mix', '추천순'], ['new', '최신순'], ['old', '오래된순'], ['abc', '가나다순']];
 let sortBy = 'new';
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-const allText = p => p.parts.map(x => x.v).join('\n');
+const allText = p => p.parts.map(x => x.v.trim()).join(' ');
 
 function toggleBm(id) {
   if (bm.has(id)) { bm.delete(id); toast('북마크에서 뺐어요'); } else { bm.add(id); toast('북마크했어요'); }
