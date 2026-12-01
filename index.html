@@ -156,7 +156,7 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
     <div class="chips" id="chips" role="group" aria-label="태그"></div>
     <div class="meta"><span class="lbl" id="lbl">ALL PROMPT</span>
       <div class="sortw">
-        <button type="button" class="sortb" id="sortBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="정렬 바꾸기"><span id="sortLbl">추천순</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FF7EA8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button type="button" class="sortb" id="sortBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="정렬 바꾸기"><span id="sortLbl">최신순</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FF7EA8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <ul class="sortm" id="sortMenu" role="listbox" aria-label="정렬" hidden></ul>
       </div>
     </div>
@@ -234,8 +234,8 @@ function wireGallery(root) {
 const gOf = k => /남캐|남자/.test(k) ? 'm' : /여캐|여자/.test(k) ? 'f' : '';
 const hasMF = p => p.parts.some(x => gOf(x.k) === 'm') && p.parts.some(x => gOf(x.k) === 'f');
 const gText = (p, g) => p.parts.filter(x => !gOf(x.k) || gOf(x.k) === g).map(x => x.v).join('\n');
-const SORTS = [['mix', '추천순'], ['new', '최신순'], ['abc', '가나다순']];
-let sortBy = 'mix';
+const SORTS = [['mix', '추천순'], ['new', '최신순'], ['old', '오래된순'], ['abc', '가나다순']];
+let sortBy = 'new';
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const allText = p => p.parts.map(x => x.v).join('\n');
 
@@ -264,6 +264,7 @@ function filtered() {
   const l = scope().filter(p => (tag === '전체' || p.tags.includes(tag))
     && (!q || (p.title + ' ' + p.tags.join(' ') + ' ' + allText(p)).toLowerCase().includes(q)));
   const cmp = sortBy === 'new' ? (a, b) => (b.kind === 'maker') - (a.kind === 'maker') || b.n - a.n
+    : sortBy === 'old' ? (a, b) => (a.kind === 'maker') - (b.kind === 'maker') || a.n - b.n
     : sortBy === 'abc' ? (a, b) => a.title.localeCompare(b.title, 'ko')
     : (a, b) => hash(a.id + 'momo') - hash(b.id + 'momo');
   return l.sort(cmp);
@@ -365,7 +366,7 @@ $('grid').addEventListener('keydown', e => { const t = e.target.closest('.tile')
 $('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { tag = c.dataset.t; render(); } });
 $('q').addEventListener('input', render);
 $('logo').addEventListener('click', e => {
-  e.preventDefault(); tag = '전체'; $('q').value = ''; setSort('mix');
+  e.preventDefault(); tag = '전체'; $('q').value = ''; setSort('new');
   if (location.hash) history.pushState(null, '', location.pathname + location.search);
   render(); window.scrollTo({ top: 0 });
 });
@@ -377,7 +378,7 @@ function setSort(v) {
   $('sortMenu').innerHTML = SORTS.map(([k, l]) => `<li><button type="button" role="option" data-s="${k}" aria-selected="${k === v}">${l}<span>✓</span></button></li>`).join('');
 }
 function sortMenu(open) { $('sortMenu').hidden = !open; $('sortBtn').setAttribute('aria-expanded', String(open)); }
-setSort('mix');
+setSort('new');
 $('sortBtn').addEventListener('click', e => { e.stopPropagation(); sortMenu($('sortMenu').hidden); });
 $('sortMenu').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; setSort(b.dataset.s); sortMenu(false); render(); $('sortBtn').focus(); });
 document.addEventListener('click', e => { if (!e.target.closest('.sortw')) sortMenu(false); });
