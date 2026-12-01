@@ -49,6 +49,18 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
 .meta{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;gap:10px}
 .lbl{font:600 11.5px var(--en);letter-spacing:.14em}
 .lbl span{color:var(--pink)}
+.sortw{position:relative}
+.sortb{display:flex;align-items:center;gap:5px;border:1px solid var(--line2);background:#fff;border-radius:99px;padding:0 11px 0 13px;min-height:30px;font-size:12px;color:var(--ink)}
+.sortb svg{transition:transform .15s}
+.sortb[aria-expanded=true] svg{transform:rotate(180deg)}
+.sortm{position:absolute;right:0;top:calc(100% + 6px);min-width:128px;margin:0;padding:5px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 30px -16px rgba(240,80,138,.5);z-index:6}
+.sortm button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;background:none;border-radius:10px;padding:0 10px;min-height:34px;font-size:12.5px;color:var(--ink);text-align:left}
+.sortm button:hover{background:var(--tint)}
+.sortm button[aria-selected=true]{background:#FFF0F5;color:var(--deep);font-weight:500}
+.sortm button span{font:600 10px var(--en);color:var(--pink);visibility:hidden}
+.sortm button[aria-selected=true] span{visibility:visible}
+.gbtns{display:flex;gap:6px;margin:16px 0 -10px}
+.gbtns .btn{background:var(--tint);border-color:var(--line2)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;display:flex;flex-direction:column;cursor:pointer;transition:border-color .15s,transform .15s;text-align:left}
 .tile:hover{border-color:#F9C6D7;transform:translateY(-2px)}
@@ -142,7 +154,12 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
       <input id="q" type="search" placeholder="제목, 프롬프트, 태그로 검색" aria-label="검색">
     </label>
     <div class="chips" id="chips" role="group" aria-label="태그"></div>
-    <div class="meta"><span class="lbl" id="lbl">ALL PROMPT</span></div>
+    <div class="meta"><span class="lbl" id="lbl">ALL PROMPT</span>
+      <div class="sortw">
+        <button type="button" class="sortb" id="sortBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="정렬 바꾸기"><span id="sortLbl">추천순</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#FF7EA8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="sortm" id="sortMenu" role="listbox" aria-label="정렬" hidden></ul>
+      </div>
+    </div>
     <div class="grid" id="grid"><div class="empty"><b>불러오는 중…</b>잠시만 기다려 주세요</div></div>
   </section>
 
@@ -214,6 +231,12 @@ function wireGallery(root) {
     dots.forEach((d, j) => d.onclick = () => go(j));
   });
 }
+const gOf = k => /남캐|남자/.test(k) ? 'm' : /여캐|여자/.test(k) ? 'f' : '';
+const hasMF = p => p.parts.some(x => gOf(x.k) === 'm') && p.parts.some(x => gOf(x.k) === 'f');
+const gText = (p, g) => p.parts.filter(x => !gOf(x.k) || gOf(x.k) === g).map(x => x.v).join('\n');
+const SORTS = [['mix', '추천순'], ['new', '최신순'], ['abc', '가나다순']];
+let sortBy = 'mix';
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const allText = p => p.parts.map(x => x.v).join('\n');
 
 function toggleBm(id) {
@@ -238,8 +261,12 @@ function chips() {
 
 function filtered() {
   const q = $('q').value.trim().toLowerCase();
-  return scope().filter(p => (tag === '전체' || p.tags.includes(tag))
+  const l = scope().filter(p => (tag === '전체' || p.tags.includes(tag))
     && (!q || (p.title + ' ' + p.tags.join(' ') + ' ' + allText(p)).toLowerCase().includes(q)));
+  const cmp = sortBy === 'new' ? (a, b) => (b.kind === 'maker') - (a.kind === 'maker') || b.n - a.n
+    : sortBy === 'abc' ? (a, b) => a.title.localeCompare(b.title, 'ko')
+    : (a, b) => hash(a.id + 'momo') - hash(b.id + 'momo');
+  return l.sort(cmp);
 }
 
 function render() {
@@ -273,6 +300,7 @@ function body(p, headId) {
       <h2 ${headId ? `id="${headId}"` : ''}>${esc(p.title)}</h2>
       <p class="ptags">${p.tags.map(t => '#' + esc(t)).join(' ')}</p>
       ${p.parts.map((x, i) => `<div class="ph"><b>[ ${esc(x.k)} ]</b><button type="button" data-cp="${i}" aria-label="${esc(x.k)} 복사">${COPY}복사</button></div><pre class="part">${esc(x.v)}</pre>`).join('')}
+      ${hasMF(p) ? `<div class="gbtns"><button type="button" class="btn" data-g="m">${COPY}남캐 복사</button><button type="button" class="btn" data-g="f">${COPY}여캐 복사</button></div>` : ''}
       <div class="acts">
         <button type="button" class="btn p" data-all>${COPY.replace('currentColor', '#fff')}전체 복사</button>
         <button type="button" class="btn r ${bm.has(p.id) ? 'on' : ''}" data-bm="${p.id}" aria-pressed="${bm.has(p.id)}" aria-label="북마크">${HEART}</button>
@@ -283,6 +311,7 @@ function body(p, headId) {
 
 function wireCopy(root, p) {
   root.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const x = p.parts[+b.dataset.cp]; copy(x.v, `[ ${x.k} ] 복사했어요`); });
+  root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => copy(gText(p, b.dataset.g), b.dataset.g === 'm' ? '남캐 프롬프트를 복사했어요' : '여캐 프롬프트를 복사했어요'));
   root.querySelector('[data-all]').onclick = () => copy(allText(p), '전체 프롬프트를 복사했어요');
   root.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => toggleBm(p.id));
 }
@@ -336,12 +365,23 @@ $('grid').addEventListener('keydown', e => { const t = e.target.closest('.tile')
 $('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { tag = c.dataset.t; render(); } });
 $('q').addEventListener('input', render);
 $('logo').addEventListener('click', e => {
-  e.preventDefault(); tag = '전체'; $('q').value = '';
+  e.preventDefault(); tag = '전체'; $('q').value = ''; setSort('mix');
   if (location.hash) history.pushState(null, '', location.pathname + location.search);
   render(); window.scrollTo({ top: 0 });
 });
 window.addEventListener('hashchange', () => { if (view() === 'random') rId = null; render(); window.scrollTo({ top: 0 }); });
 
+function setSort(v) {
+  sortBy = v;
+  $('sortLbl').textContent = (SORTS.find(x => x[0] === v) || SORTS[0])[1];
+  $('sortMenu').innerHTML = SORTS.map(([k, l]) => `<li><button type="button" role="option" data-s="${k}" aria-selected="${k === v}">${l}<span>✓</span></button></li>`).join('');
+}
+function sortMenu(open) { $('sortMenu').hidden = !open; $('sortBtn').setAttribute('aria-expanded', String(open)); }
+setSort('mix');
+$('sortBtn').addEventListener('click', e => { e.stopPropagation(); sortMenu($('sortMenu').hidden); });
+$('sortMenu').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; setSort(b.dataset.s); sortMenu(false); render(); $('sortBtn').focus(); });
+document.addEventListener('click', e => { if (!e.target.closest('.sortw')) sortMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') sortMenu(false); });
 async function load() {
   const emb = document.getElementById('promptData');
   const j = emb ? JSON.parse(emb.textContent) : await (await fetch('prompts.json?v=' + Date.now(), { cache: 'no-store' })).json();
