@@ -74,6 +74,11 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
 .ib:hover{background:var(--tint)}
 .ib svg{width:13px;height:13px}
 .on svg path{fill:var(--pink)}
+.ib .lc{font:600 10.5px var(--en);color:var(--soft);margin-left:3px}
+.ib.on .lc{color:var(--deep)}
+.btn.r.lk{width:auto;min-width:40px;padding:0 13px;gap:5px}
+.btn .lc{font:600 11.5px var(--en);color:var(--soft)}
+.btn.on .lc{color:var(--deep)}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:56px 16px;border:1px dashed var(--line2);border-radius:16px;background:#fff}
 .empty b{display:block;color:var(--deep);font-weight:500;font-size:14px;margin-bottom:4px}
 .fab{position:fixed;right:22px;bottom:22px;display:flex;align-items:center;gap:7px;background:var(--pink);color:#fff;border-radius:99px;padding:0 16px 0 13px;height:42px;font:700 12px var(--en);letter-spacing:.12em;box-shadow:0 10px 22px -10px rgba(240,80,138,.75);z-index:4}
@@ -234,14 +239,70 @@ function wireGallery(root) {
 const gOf = k => /남캐|남자/.test(k) ? 'm' : /여캐|여자/.test(k) ? 'f' : '';
 const hasMF = p => p.parts.some(x => gOf(x.k) === 'm') && p.parts.some(x => gOf(x.k) === 'f');
 const gText = (p, g) => p.parts.filter(x => !gOf(x.k) || gOf(x.k) === g).map(x => x.v.trim()).join(' ');
-const SORTS = [['mix', '추천순'], ['new', '최신순'], ['old', '오래된순'], ['abc', '가나다순']];
+const SORTS = [['pop', '인기순'], ['new', '최신순'], ['old', '오래된순'], ['abc', '가나다순']];
 let sortBy = 'new';
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const allText = p => p.parts.map(x => x.v.trim()).join(' ');
 
+/* 북마크 수 (모든 방문자 합계) */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAtUf2H9gjkfuCjkSjkGRv8kOw74buqJhI",
+  authDomain: "momo-ooc.firebaseapp.com",
+  projectId: "momo-ooc",
+  storageBucket: "momo-ooc.firebasestorage.app",
+  messagingSenderId: "775494653424",
+  appId: "1:775494653424:web:30220966ec24921632f935"
+};
+let likes = {}, sent = new Set(), be = null, syncing = false;
+try { sent = new Set(JSON.parse(localStorage.getItem('momo-prompt-bm-sent') || '[]')); } catch (e) {}
+const likeN = id => Math.max(0, Number(likes[id]) || 0);
+let isAdmin = false;
+const lcHtml = id => isAdmin ? `<span class="lc">${likeN(id) || ''}</span>` : '';
+const lkC = id => isAdmin && likeN(id) ? 'lk ' : '';
+function onLikes(m) {
+  likes = m; if (!items.length) return;
+  render();
+  if (!$('detail').hidden && curId) openDetail(curId, true);
+  if (!$('randomView').hidden && rId) drawRandom(rId);
+}
+async function syncLikes() {
+  if (!be || syncing) return;
+  syncing = true;
+  try {
+    if (be.mine) await be.mine([...bm]);
+    else if (be.like) {
+      for (const id of [...bm]) if (!sent.has(id)) { await be.like(id, 1); sent.add(id); }
+      for (const id of [...sent]) if (!bm.has(id)) { await be.like(id, -1); sent.delete(id); }
+      try { localStorage.setItem('momo-prompt-bm-sent', JSON.stringify([...sent])); } catch (e) {}
+    }
+  } catch (e) {}
+  syncing = false;
+}
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+async function firebaseBackend() {
+  const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadScript(B + 'firebase-app-compat.js');
+  await Promise.all([loadScript(B + 'firebase-firestore-compat.js'), loadScript(B + 'firebase-auth-compat.js')]);
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const fdb = firebase.firestore();
+  firebase.auth().onAuthStateChanged(u => { isAdmin = !!u; onLikes(likes); });
+  fdb.collection('plikes').onSnapshot(s => { const m = {}; s.docs.forEach(d => m[d.id] = Number(d.data().n) || 0); onLikes(m); }, () => {});
+  return { like: (id, d) => fdb.collection('plikes').doc(id).set({ n: firebase.firestore.FieldValue.increment(d) }, { merge: true }) };
+}
+async function claudeBackend() {
+  const db = await claude.use('db'); if (!db) return null;
+  const user = await claude.use('user'); const uid = await user?.id();
+  isAdmin = (await user?.isOwner()) ?? false;
+  db.collection('plikes').onSnapshot(s => { const m = {}; s.docs.forEach(d => (d.data()?.ids || []).forEach(x => { if (typeof x === 'string') m[x] = (m[x] || 0) + 1; })); onLikes(m); }, () => {});
+  return uid ? { mine: ids => db.doc('plikes/' + uid).set({ ids: ids.slice(0, 2000) }) } : null;
+}
+(async () => {
+  try { be = typeof claude !== 'undefined' && claude.use ? await claudeBackend() : await firebaseBackend(); } catch (e) { be = null; }
+  syncLikes();
+})();
 function toggleBm(id) {
   if (bm.has(id)) { bm.delete(id); toast('북마크에서 뺐어요'); } else { bm.add(id); toast('북마크했어요'); }
-  saveBm(); render();
+  saveBm(); syncLikes(); render();
   if (!$('detail').hidden && curId) openDetail(curId, true);
   if (!$('randomView').hidden && rId) drawRandom(rId);
 }
@@ -266,7 +327,7 @@ function filtered() {
   const cmp = sortBy === 'new' ? (a, b) => (b.kind === 'maker') - (a.kind === 'maker') || b.n - a.n
     : sortBy === 'old' ? (a, b) => (a.kind === 'maker') - (b.kind === 'maker') || a.n - b.n
     : sortBy === 'abc' ? (a, b) => a.title.localeCompare(b.title, 'ko')
-    : (a, b) => hash(a.id + 'momo') - hash(b.id + 'momo');
+    : (a, b) => likeN(b.id) - likeN(a.id) || hash(a.id + 'pop') - hash(b.id + 'pop');
   return l.sort(cmp);
 }
 
@@ -290,7 +351,7 @@ function render() {
     <div class="tile" role="button" tabindex="0" data-id="${p.id}" aria-label="${esc(p.title)} 열기">
       <div class="thumb">${pics(p, true)}</div>
       <div class="tb"><div><h3>${esc(p.title)}</h3><div class="tags">${p.tags.map(t => '#' + esc(t)).join(' ')}</div></div>
-      <button type="button" class="ib ${bm.has(p.id) ? 'on' : ''}" data-bm="${p.id}" aria-pressed="${bm.has(p.id)}" aria-label="북마크">${HEART}</button></div>
+      <button type="button" class="ib ${bm.has(p.id) ? 'on' : ''}" data-bm="${p.id}" aria-pressed="${bm.has(p.id)}" aria-label="북마크">${HEART}${lcHtml(p.id)}</button></div>
     </div>`).join('');
 }
 
@@ -304,7 +365,7 @@ function body(p, headId) {
       ${hasMF(p) ? `<div class="gbtns"><button type="button" class="btn" data-g="m">${COPY}남캐 복사</button><button type="button" class="btn" data-g="f">${COPY}여캐 복사</button></div>` : ''}
       <div class="acts">
         <button type="button" class="btn p" data-all>${COPY.replace('currentColor', '#fff')}전체 복사</button>
-        <button type="button" class="btn r ${bm.has(p.id) ? 'on' : ''}" data-bm="${p.id}" aria-pressed="${bm.has(p.id)}" aria-label="북마크">${HEART}</button>
+        <button type="button" class="btn r ${lkC(p.id)}${bm.has(p.id) ? 'on' : ''}" data-bm="${p.id}" aria-pressed="${bm.has(p.id)}" aria-label="북마크">${HEART}${lcHtml(p.id)}</button>
       </div>
     </div>
   </div>`;
