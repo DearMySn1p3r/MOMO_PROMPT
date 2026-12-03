@@ -30,6 +30,22 @@ a{color:inherit;text-decoration:none}
 header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .hd{max-width:1040px;margin:0 auto;padding:0 24px;height:56px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
 .hd>.logo{justify-self:start}
+.hd>.hdr-r{justify-self:end}
+.hdr-r{display:flex;justify-content:flex-end;gap:5px}
+.adm{font:600 11.5px var(--en);letter-spacing:.12em;border:1px solid var(--line2);border-radius:99px;padding:6px 14px;background:#fff;color:var(--deep);white-space:nowrap}
+.adm.ghost{color:var(--mute)}
+label.f{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
+.fi{width:100%;border:1px solid var(--line2);background:var(--tint);border-radius:12px;padding:10px 12px;font-size:16px;outline:none}
+.fi:focus{border-color:var(--pink)}
+textarea.fi{min-height:220px;resize:vertical;line-height:1.7;font-size:14px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.err{color:#D2335C;font-size:12px;min-height:1em;margin:8px 0 0}
+.hint{font-size:11.5px;color:var(--soft);margin:5px 0 0}
+.eprev{display:flex;gap:8px;margin-top:8px}
+.eprev img{width:72px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--tint)}
+.own{display:flex;gap:4px}
+.own button{border:0;background:none;color:var(--mute);font-size:12px;padding:6px 8px;min-height:36px}
+.own .del{color:#D2335C}
 .logo{display:flex;align-items:center;gap:4px;font:700 17px var(--en);white-space:nowrap}
 .logo b{font-weight:600;color:var(--pink)}
 .logo i{font-style:normal;font-weight:500;color:var(--mute);margin-left:5px;font-size:15px}
@@ -131,7 +147,8 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
 .foot{text-align:center;font:600 10.5px var(--en);letter-spacing:.14em;color:#C9BFC3;margin-top:40px}
 @media(max-width:720px){.pv{grid-template-columns:minmax(0,1fr);gap:14px}.pimg{position:static}.pimg img{max-height:62vh}}
 @media(max-width:600px){.logo i{display:none}.hd{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "n";height:auto;padding:8px 14px 2px;row-gap:0;justify-items:center}.hd>.logo{grid-area:l;min-height:36px;justify-self:center}.hd>nav{grid-area:n;padding-bottom:4px}nav{gap:16px;font-size:11px}html{scroll-padding-top:96px}main{padding:20px 14px 90px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dlg{padding:14px}}
-@media(max-width:860px){.hd{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "n";height:auto;padding:8px 14px 2px;row-gap:0;justify-items:center}.hd>.logo{grid-area:l;min-height:36px;justify-self:center}.hd>nav{grid-area:n;padding-bottom:4px}.hd>div:last-child{display:none}html{scroll-padding-top:96px}}
+@media(max-width:860px){.hd{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l r" "n n";height:auto;padding:8px 14px 2px;row-gap:0;justify-items:stretch}.hd>.logo{grid-area:l;min-height:36px;justify-self:start}.hd>.hdr-r{grid-area:r}.hd>nav{grid-area:n;justify-self:center;padding-bottom:4px}html{scroll-padding-top:96px}.row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.adm{padding:5px 9px;font-size:10.5px;letter-spacing:.06em}}
 @media(prefers-reduced-motion:reduce){.tile,.toast{transition:none}.flip img+img{animation-duration:12s;animation-timing-function:steps(1)}}
 </style>
 </head>
@@ -148,7 +165,7 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
       <a href="#bookmark" data-v="bookmark">BOOKMARK</a>
       <a href="#random" data-v="random">RANDOM</a>
     </nav>
-    <div></div>
+    <div class="hdr-r"><button type="button" class="adm ghost" id="loginBtn" hidden>LOGIN</button><button type="button" class="adm" id="newBtn" hidden>+ NEW</button><button type="button" class="adm ghost" id="logoutBtn" hidden>LOGOUT</button></div>
   </div>
 </header>
 
@@ -181,13 +198,38 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
 </a>
 
 <div class="ov" id="detail" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT" id="dBox"></div></div>
+<div class="ov" id="editor" hidden><form class="dlg" id="ef" role="dialog" aria-modal="true" aria-labelledby="eH" style="width:min(620px,100%)">
+  <div class="dtop"><h2 id="eH" style="margin:0;font-size:17px;font-weight:600">새 프롬프트 올리기</h2><button type="button" class="x" id="eX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="#2E2629" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <label class="f" for="eT">제목</label><input class="fi" id="eT" maxlength="60" required>
+  <div class="row">
+    <div><label class="f" for="eK">메뉴</label><select class="fi" id="eK"><option value="prompt">ALL (이미지 프롬프트)</option><option value="maker">MAKER (GPT 명령어)</option></select></div>
+    <div><label class="f" for="eG">태그 (쉼표로 구분)</label><input class="fi" id="eG" maxlength="80" placeholder="SOLO, SD"></div>
+  </div>
+  <div class="row">
+    <div><label class="f" for="eI">이미지 (최대 2장)</label><input class="fi" id="eI" type="file" accept="image/*" multiple style="font-size:13px"></div>
+    <div><label class="f" for="eS">한 장을 반으로 나누기</label><select class="fi" id="eS"><option value="">나누지 않기</option><option value="h">좌우로 나누기</option><option value="v">위아래로 나누기</option></select></div>
+  </div>
+  <p class="hint" id="eIH">두 장이면 번갈아 보여요. 수정할 때 이미지를 안 고르면 원래 이미지가 그대로 남아요.</p>
+  <div class="eprev" id="eP"></div>
+  <label class="f" for="eB">프롬프트 · 칸마다 [ 칸 이름 ] 줄을 위에 써 주세요</label><textarea class="fi" id="eB" maxlength="20000" required placeholder="[ 배경+구도 ]&#10;pastel background, ...&#10;&#10;[ 의상 ]&#10;frilled dress, ..."></textarea>
+  <p class="err" id="eErr"></p>
+  <div class="acts" style="margin-top:10px"><button type="button" class="btn" id="eCancel">취소</button><button type="submit" class="btn p" id="eSave">올리기</button></div>
+</form></div>
+
+<div class="ov" id="login" hidden><form class="dlg" id="lf" role="dialog" aria-modal="true" aria-labelledby="lH" style="width:min(360px,100%)">
+  <div class="dtop"><h2 id="lH" style="margin:0;font:700 15px var(--en);letter-spacing:.14em">ADMIN LOGIN</h2><button type="button" class="x" id="lX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="#2E2629" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <label class="f" for="lId">아이디</label><input class="fi" id="lId" autocomplete="username" required>
+  <label class="f" for="lPw">비밀번호</label><input class="fi" id="lPw" type="password" autocomplete="current-password" required>
+  <p class="err" id="lErr"></p>
+  <div class="acts" style="margin-top:8px"><button type="submit" class="btn p">로그인</button></div>
+</form></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="#FF7EA8" stroke-width="1.9" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
+const HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="#FF7EA8" stroke-width="1.9" aria-hidden="true"><path transform="translate(0 -1)" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>';
 const COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 const SHUF = '<svg viewBox="0 0 24 24" fill="none" stroke="#F0508A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
 const XI = '<svg viewBox="0 0 24 24" fill="none" stroke="#2E2629" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -210,7 +252,7 @@ async function copy(text, msg) {
 }
 const IMG = {}; let packs = 0;
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-const R = s => IMG[s] || (packs ? BLANK : s);
+const R = s => IMG[s] || (packs && !String(s).startsWith('data:') ? BLANK : s);
 const pics = (p, lazy) => {
   if (!p.img) return '<div class="noimg">이미지 준비 중</div>';
   const a = Array.isArray(p.img) ? p.img : [p.img];
@@ -285,21 +327,148 @@ async function firebaseBackend() {
   await Promise.all([loadScript(B + 'firebase-firestore-compat.js'), loadScript(B + 'firebase-auth-compat.js')]);
   firebase.initializeApp(FIREBASE_CONFIG);
   const fdb = firebase.firestore();
-  firebase.auth().onAuthStateChanged(u => { isAdmin = !!u; onLikes(likes); });
+  const auth = firebase.auth();
+  auth.onAuthStateChanged(u => { isAdmin = !!u; syncAdmin(); onLikes(likes); });
+  fdb.collection('pposts').onSnapshot(s => onPosts(s.docs.map(d => ({ id: d.id, ...d.data() }))), () => {});
+  fdb.collection('pedits').onSnapshot(s => { const m = {}; s.docs.forEach(d => m[d.id] = d.data()); onEdits(m); }, () => {});
   fdb.collection('plikes').onSnapshot(s => { const m = {}; s.docs.forEach(d => m[d.id] = Number(d.data().n) || 0); onLikes(m); }, () => {});
-  return { like: (id, d) => fdb.collection('plikes').doc(id).set({ n: firebase.firestore.FieldValue.increment(d) }, { merge: true }) };
+  return {
+    kind: 'firebase',
+    like: (id, d) => fdb.collection('plikes').doc(id).set({ n: firebase.firestore.FieldValue.increment(d) }, { merge: true }),
+    login: (email, pw) => auth.signInWithEmailAndPassword(email, pw),
+    logout: () => auth.signOut(),
+    save: (it, data) => it && !it.post ? fdb.collection('pedits').doc(it.id).set(data) : it ? fdb.collection('pposts').doc(it.post).update(data) : fdb.collection('pposts').add({ ...data, createdAt: Date.now() }),
+    remove: it => it.post ? fdb.collection('pposts').doc(it.post).delete() : fdb.collection('pedits').doc(it.id).set({ deleted: true })
+  };
 }
 async function claudeBackend() {
   const db = await claude.use('db'); if (!db) return null;
   const user = await claude.use('user'); const uid = await user?.id();
-  isAdmin = (await user?.isOwner()) ?? false;
+  isAdmin = (await user?.isOwner()) ?? false; syncAdmin();
+  db.collection('pposts').onSnapshot(s => onPosts(s.docs.map(d => ({ id: d.id, ...(d.data() || {}) }))), () => {});
+  db.collection('pedits').onSnapshot(s => { const m = {}; s.docs.forEach(d => m[d.id] = d.data() || {}); onEdits(m); }, () => {});
   db.collection('plikes').onSnapshot(s => { const m = {}; s.docs.forEach(d => (d.data()?.ids || []).forEach(x => { if (typeof x === 'string') m[x] = (m[x] || 0) + 1; })); onLikes(m); }, () => {});
-  return uid ? { mine: ids => db.doc('plikes/' + uid).set({ ids: ids.slice(0, 2000) }) } : null;
+  return {
+    kind: 'claude',
+    mine: uid ? ids => db.doc('plikes/' + uid).set({ ids: ids.slice(0, 2000) }) : null,
+    save: (it, data) => it && !it.post ? db.doc('pedits/' + it.id).set(data) : it ? db.doc('pposts/' + it.post).update(data) : db.collection('pposts').add({ ...data, createdAt: Date.now() }),
+    remove: it => it.post ? db.doc('pposts/' + it.post).delete() : db.doc('pedits/' + it.id).set({ deleted: true })
+  };
 }
 (async () => {
   try { be = typeof claude !== 'undefined' && claude.use ? await claudeBackend() : await firebaseBackend(); } catch (e) { be = null; }
-  syncLikes();
+  syncAdmin(); syncLikes();
 })();
+/* ===== 관리자: 새 글·수정·삭제 ===== */
+const ADMIN_EMAIL_DOMAIN = "momoooc.app"; // 아이디 DearMySn1p3r → dearmysn1p3r@momoooc.app
+let baseItems = [], posts = [], edits = {}, editing = null, newImgs = null;
+function merge() {
+  const out = [];
+  for (const b of baseItems) {
+    const e = edits[b.id];
+    if (e && e.deleted) continue;
+    out.push(e ? { ...b, title: String(e.title ?? b.title), tags: Array.isArray(e.tags) ? e.tags.map(String) : b.tags, parts: Array.isArray(e.parts) ? e.parts.map(x => ({ k: String(x.k), v: String(x.v) })) : b.parts, img: okImg(e.img) ?? b.img } : b);
+  }
+  const top = { prompt: 0, maker: 0 };
+  baseItems.forEach(b => { const k = b.kind === 'maker' ? 'maker' : 'prompt'; top[k] = Math.max(top[k], b.n); });
+  [...posts].sort((a, b) => a.createdAt - b.createdAt).forEach(p => {
+    const k = p.kind === 'maker' ? 'maker' : 'prompt';
+    out.push({ id: 'u_' + p.id, post: p.id, n: ++top[k], kind: k === 'maker' ? 'maker' : undefined, title: p.title, tags: p.tags, parts: p.parts, img: p.img });
+  });
+  items = out; items.__m = true;
+}
+const okImg = v => Array.isArray(v) ? (v.every(x => typeof x === 'string' && x.startsWith('data:image/')) && v.length ? v : null) : (typeof v === 'string' && v.startsWith('data:image/') ? v : null);
+function refresh() { if (!baseItems.length) return; merge(); render(); if (!$('detail').hidden && curId) openDetail(curId, true); }
+function onPosts(list) {
+  posts = list.map(v => ({ id: String(v.id), createdAt: Number(v.createdAt) || 0, kind: v.kind === 'maker' ? 'maker' : 'prompt', title: String(v.title || ''), tags: Array.isArray(v.tags) ? v.tags.map(String) : [], parts: Array.isArray(v.parts) ? v.parts.map(x => ({ k: String(x.k || ''), v: String(x.v || '') })) : [], img: Array.isArray(v.img) ? v.img.filter(x => typeof x === 'string' && x.startsWith('data:image/')) : (typeof v.img === 'string' && v.img.startsWith('data:image/') ? v.img : null) }));
+  refresh();
+}
+function onEdits(m) { edits = m; refresh(); }
+function syncAdmin() {
+  $('newBtn').hidden = !isAdmin;
+  $('logoutBtn').hidden = !(isAdmin && be && be.kind === 'firebase');
+  $('loginBtn').hidden = !(be && be.kind === 'firebase' && !isAdmin);
+  if (baseItems.length) refresh();
+}
+$('loginBtn').onclick = () => { $('lErr').textContent = ''; $('login').hidden = false; $('lId').focus(); };
+$('lX').onclick = () => { $('login').hidden = true; };
+$('lf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = $('lId').value.trim(), pw = $('lPw').value;
+  const email = (id.includes('@') ? id : `${id}@${ADMIN_EMAIL_DOMAIN}`).toLowerCase();
+  try { await be.login(email, pw); $('login').hidden = true; $('lPw').value = ''; toast('관리자로 로그인했어요'); }
+  catch (err) { $('lErr').textContent = '아이디 또는 비밀번호가 맞지 않아요'; }
+});
+$('logoutBtn').onclick = async () => { try { await be.logout(); toast('로그아웃했어요'); } catch (e) {} };
+const partsToText = ps => ps.map(x => `[ ${x.k} ]\n${x.v}`).join('\n\n');
+function textToParts(t, kind) {
+  const out = []; let cur = null;
+  for (const line of t.split(/\r?\n/)) {
+    const h = line.match(/^\s*\[\s*(.+?)\s*\]\s*$/);
+    if (h) { cur = { k: h[1], v: [] }; out.push(cur); continue; }
+    if (!line.trim()) continue;
+    if (!cur) { cur = { k: kind === 'maker' ? '명령어 · ChatGPT IMAGE' : '프롬프트', v: [] }; out.push(cur); }
+    cur.v.push(line.trim());
+  }
+  return out.map(x => ({ k: x.k, v: x.v.join(' ').trim() })).filter(x => x.v);
+}
+async function shrink(src, box) {
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const [sx, sy, sw, sh] = box || [0, 0, im.naturalWidth, im.naturalHeight];
+  const k = Math.min(1, 1100 / Math.max(sw, sh));
+  const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  let q = .85, url = c.toDataURL('image/webp', q);
+  if (!url.startsWith('data:image/webp')) url = c.toDataURL('image/jpeg', q);
+  while (url.length > 420000 && q > .4) { q -= .1; url = c.toDataURL(url.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg', q); }
+  return url;
+}
+const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+async function buildImgs() {
+  const fs = [...$('eI').files].slice(0, 2); if (!fs.length) return null;
+  const split = $('eS').value;
+  if (fs.length === 1 && split) {
+    const src = await readFile(fs[0]);
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    const w = im.naturalWidth, h = im.naturalHeight;
+    const boxes = split === 'h' ? [[0, 0, Math.floor(w / 2), h], [Math.floor(w / 2), 0, w - Math.floor(w / 2), h]] : [[0, 0, w, Math.floor(h / 2)], [0, Math.floor(h / 2), w, h - Math.floor(h / 2)]];
+    return Promise.all(boxes.map(b => shrink(src, b)));
+  }
+  const out = await Promise.all(fs.map(async f => shrink(await readFile(f))));
+  return out.length === 1 ? out[0] : out;
+}
+const prevHtml = img => (Array.isArray(img) ? img : img ? [img] : []).map(s => `<img src="${R(s)}" alt="">`).join('');
+async function updPrev() { try { newImgs = await buildImgs(); } catch (e) { newImgs = null; $('eErr').textContent = '이미지를 읽지 못했어요'; } $('eP').innerHTML = newImgs ? prevHtml(newImgs) : editing ? prevHtml(editing.img) : ''; }
+$('eI').addEventListener('change', updPrev); $('eS').addEventListener('change', updPrev);
+function openEditor(p) {
+  editing = p || null; newImgs = null;
+  $('eH').textContent = p ? '프롬프트 수정하기' : '새 프롬프트 올리기';
+  $('eSave').textContent = p ? '저장' : '올리기';
+  $('eT').value = p ? p.title : ''; $('eK').value = p && p.kind === 'maker' ? 'maker' : (view() === 'maker' && !p ? 'maker' : 'prompt');
+  $('eK').disabled = !!(p && !p.post);
+  $('eG').value = p ? p.tags.join(', ') : ''; $('eB').value = p ? partsToText(p.parts) : '';
+  $('eI').value = ''; $('eS').value = ''; $('eP').innerHTML = p ? prevHtml(p.img) : ''; $('eErr').textContent = '';
+  $('editor').hidden = false; document.body.style.overflow = 'hidden'; $('eT').focus();
+}
+const closeEditor = () => { $('editor').hidden = true; editing = null; document.body.style.overflow = ''; };
+$('newBtn').onclick = () => openEditor(null);
+$('eX').onclick = closeEditor; $('eCancel').onclick = closeEditor;
+$('editor').addEventListener('click', e => { if (e.target === $('editor')) closeEditor(); });
+$('login').addEventListener('click', e => { if (e.target === $('login')) $('login').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('editor').hidden) closeEditor(); $('login').hidden = true; } });
+$('ef').addEventListener('submit', async e => {
+  e.preventDefault(); if (!be || !isAdmin) return;
+  const kind = $('eK').value;
+  const data = { title: $('eT').value.trim(), tags: $('eG').value.split(',').map(s => s.trim().replace(/^#/, '').toUpperCase()).filter(Boolean).slice(0, 8), parts: textToParts($('eB').value, kind) };
+  if (!data.title || !data.parts.length) { $('eErr').textContent = '제목과 프롬프트를 적어 주세요'; return; }
+  if (!editing || editing.post) data.kind = kind;
+  if (newImgs) data.img = newImgs;
+  else if (!editing) { $('eErr').textContent = '이미지를 골라 주세요'; return; }
+  $('eSave').disabled = true;
+  try { const was = editing; await be.save(editing, data); closeEditor(); toast(was ? '저장했어요' : '올렸어요'); }
+  catch (err) { $('eErr').textContent = '저장하지 못했어요. 이미지가 너무 크거나 로그인이 풀렸을 수 있어요.'; }
+  $('eSave').disabled = false;
+});
 function toggleBm(id) {
   if (bm.has(id)) { bm.delete(id); toast('북마크에서 뺐어요'); } else { bm.add(id); toast('북마크했어요'); }
   saveBm(); syncLikes(); render();
@@ -332,6 +501,7 @@ function filtered() {
 }
 
 function render() {
+  if (!items.__m) { baseItems = items; merge(); }
   const v = view();
   document.querySelectorAll('nav a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('listView').hidden = v === 'random';
@@ -386,9 +556,16 @@ function openDetail(id, keep) {
   const box = $('dBox');
   box.innerHTML = `<div class="dtop"><span class="lbl">${isMk(p) ? 'MAKER' : 'PROMPT'} <span>${String(p.n).padStart(2, '0')}</span></span><button type="button" class="x" id="dX" aria-label="닫기">${XI}</button></div>
     ${body(p, 'dT')}
-    ${list.length > 1 && i > -1 ? `<div class="nav2"><button type="button" id="dPrev">← 이전</button><button type="button" id="dNext">다음 →</button></div>` : ''}`;
+    <div class="nav2">${list.length > 1 && i > -1 ? '<button type="button" id="dPrev">← 이전</button>' : '<span></span>'}${isAdmin ? '<span class="own"><button type="button" id="dEdit">수정</button><button type="button" class="del" id="dDel">삭제</button></span>' : ''}${list.length > 1 && i > -1 ? '<button type="button" id="dNext">다음 →</button>' : '<span></span>'}</div>`;
   wireCopy(box, p); wireGallery(box);
   $('dX').onclick = closeDetail;
+  if ($('dEdit')) {
+    $('dEdit').onclick = () => { closeDetail(); openEditor(p); };
+    $('dDel').onclick = async () => {
+      if ($('dDel').dataset.ok !== '1') { $('dDel').dataset.ok = '1'; $('dDel').textContent = '한 번 더 누르면 삭제'; return; }
+      try { await be.remove(p); closeDetail(); toast('삭제했어요'); } catch (e) { toast('삭제하지 못했어요'); }
+    };
+  }
   if ($('dPrev')) {
     $('dPrev').onclick = () => openDetail(list[(i - 1 + list.length) % list.length].id);
     $('dNext').onclick = () => openDetail(list[(i + 1) % list.length].id);
