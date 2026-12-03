@@ -32,14 +32,24 @@ header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.88);backdrop
 .hd>.logo{justify-self:start}
 .hd>.hdr-r{justify-self:end}
 .hdr-r{display:flex;justify-content:flex-end;gap:5px}
-.adm{font:600 11.5px var(--en);letter-spacing:.12em;border:1px solid var(--line2);border-radius:99px;padding:6px 14px;background:#fff;color:var(--deep);white-space:nowrap}
+.adm{font:600 11.5px var(--en);letter-spacing:.12em;text-indent:.12em;border:1px solid var(--line2);border-radius:99px;padding:6px 14px;background:#fff;color:var(--deep);white-space:nowrap}
 .adm.ghost{color:var(--mute)}
-label.f{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
+.f{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
 .fi{width:100%;border:1px solid var(--line2);background:var(--tint);border-radius:12px;padding:10px 12px;font-size:16px;outline:none}
 .fi:focus{border-color:var(--pink)}
 textarea.fi{min-height:220px;resize:vertical;line-height:1.7;font-size:14px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .err{color:#D2335C;font-size:12px;min-height:1em;margin:8px 0 0}
+.seg{display:flex;gap:3px;background:var(--tint);border:1px solid var(--line2);border-radius:99px;padding:3px}
+.seg button{flex:1;border:0;background:none;border-radius:99px;min-height:36px;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;color:var(--deep);font-weight:600;box-shadow:0 2px 8px -4px rgba(240,80,138,.6)}
+.seg button:disabled{cursor:default;opacity:.55}
+.filew{display:flex;align-items:center;gap:8px;min-height:44px}
+.filebtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;color:var(--deep);border-radius:99px;min-height:40px;padding:0 14px;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;flex:none}
+.filebtn svg{width:15px;height:15px}
+.filebtn:focus-within,.vh:focus-visible+.filebtn{outline:2px solid var(--pink)}
+.fname{font-size:12px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .hint{font-size:11.5px;color:var(--soft);margin:5px 0 0}
 .eprev{display:flex;gap:8px;margin-top:8px}
 .eprev img{width:72px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--tint)}
@@ -148,7 +158,7 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
 @media(max-width:720px){.pv{grid-template-columns:minmax(0,1fr);gap:14px}.pimg{position:static}.pimg img{max-height:62vh}}
 @media(max-width:600px){.logo i{display:none}.hd{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "n";height:auto;padding:8px 14px 2px;row-gap:0;justify-items:center}.hd>.logo{grid-area:l;min-height:36px;justify-self:center}.hd>nav{grid-area:n;padding-bottom:4px}nav{gap:16px;font-size:11px}html{scroll-padding-top:96px}main{padding:20px 14px 90px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dlg{padding:14px}}
 @media(max-width:860px){.hd{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l r" "n n";height:auto;padding:8px 14px 2px;row-gap:0;justify-items:stretch}.hd>.logo{grid-area:l;min-height:36px;justify-self:start}.hd>.hdr-r{grid-area:r}.hd>nav{grid-area:n;justify-self:center;padding-bottom:4px}html{scroll-padding-top:96px}.row{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.adm{padding:5px 9px;font-size:10.5px;letter-spacing:.06em}}
+@media(max-width:600px){.adm{padding:5px 9px;font-size:10.5px;letter-spacing:.06em;text-indent:.06em}}
 @media(prefers-reduced-motion:reduce){.tile,.toast{transition:none}.flip img+img{animation-duration:12s;animation-timing-function:steps(1)}}
 </style>
 </head>
@@ -202,12 +212,12 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
   <div class="dtop"><h2 id="eH" style="margin:0;font-size:17px;font-weight:600">새 프롬프트 올리기</h2><button type="button" class="x" id="eX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="#2E2629" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <label class="f" for="eT">제목</label><input class="fi" id="eT" maxlength="60" required>
   <div class="row">
-    <div><label class="f" for="eK">메뉴</label><select class="fi" id="eK"><option value="prompt">ALL (이미지 프롬프트)</option><option value="maker">MAKER (GPT 명령어)</option></select></div>
+    <div><span class="f">메뉴</span><div class="seg" data-for="eK" role="group" aria-label="메뉴"><button type="button" data-v="prompt">ALL</button><button type="button" data-v="maker">MAKER</button></div><input type="hidden" id="eK" value="prompt"></div>
     <div><label class="f" for="eG">태그 (쉼표로 구분)</label><input class="fi" id="eG" maxlength="80" placeholder="SOLO, SD"></div>
   </div>
   <div class="row">
-    <div><label class="f" for="eI">이미지 (최대 2장)</label><input class="fi" id="eI" type="file" accept="image/*" multiple style="font-size:13px"></div>
-    <div><label class="f" for="eS">한 장을 반으로 나누기</label><select class="fi" id="eS"><option value="">나누지 않기</option><option value="h">좌우로 나누기</option><option value="v">위아래로 나누기</option></select></div>
+    <div><span class="f">이미지 (최대 2장)</span><div class="filew"><label class="filebtn" for="eI"><svg viewBox="0 0 24 24" fill="none" stroke="#F0508A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>이미지 고르기</label><span class="fname" id="eIN">선택된 파일 없음</span></div><input id="eI" type="file" accept="image/*" multiple class="vh"></div>
+    <div><span class="f">한 장을 반으로 나누기</span><div class="seg" data-for="eS" role="group" aria-label="나누기"><button type="button" data-v="">안 나눔</button><button type="button" data-v="h">좌우</button><button type="button" data-v="v">위아래</button></div><input type="hidden" id="eS" value=""></div>
   </div>
   <p class="hint" id="eIH">두 장이면 번갈아 보여요. 수정할 때 이미지를 안 고르면 원래 이미지가 그대로 남아요.</p>
   <div class="eprev" id="eP"></div>
@@ -299,7 +309,7 @@ let likes = {}, sent = new Set(), be = null, syncing = false;
 try { sent = new Set(JSON.parse(localStorage.getItem('momo-prompt-bm-sent') || '[]')); } catch (e) {}
 const likeN = id => Math.max(0, Number(likes[id]) || 0);
 let isAdmin = false;
-const lcHtml = id => isAdmin ? `<span class="lc">${likeN(id) || ''}</span>` : '';
+const lcHtml = id => isAdmin && likeN(id) ? `<span class="lc">${likeN(id)}</span>` : '';
 const lkC = id => isAdmin && likeN(id) ? 'lk ' : '';
 function onLikes(m) {
   likes = m; if (!items.length) return;
@@ -307,8 +317,10 @@ function onLikes(m) {
   if (!$('detail').hidden && curId) openDetail(curId, true);
   if (!$('randomView').hidden && rId) drawRandom(rId);
 }
+let again = false;
 async function syncLikes() {
-  if (!be || syncing) return;
+  if (!be) return;
+  if (syncing) { again = true; return; }
   syncing = true;
   try {
     if (be.mine) await be.mine([...bm]);
@@ -319,6 +331,7 @@ async function syncLikes() {
     }
   } catch (e) {}
   syncing = false;
+  if (again) { again = false; syncLikes(); }
 }
 const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 async function firebaseBackend() {
@@ -439,7 +452,15 @@ async function buildImgs() {
 }
 const prevHtml = img => (Array.isArray(img) ? img : img ? [img] : []).map(s => `<img src="${R(s)}" alt="">`).join('');
 async function updPrev() { try { newImgs = await buildImgs(); } catch (e) { newImgs = null; $('eErr').textContent = '이미지를 읽지 못했어요'; } $('eP').innerHTML = newImgs ? prevHtml(newImgs) : editing ? prevHtml(editing.img) : ''; }
-$('eI').addEventListener('change', updPrev); $('eS').addEventListener('change', updPrev);
+function segSync() {
+  document.querySelectorAll('#ef .seg').forEach(g => { const h = $(g.dataset.for); g.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === h.value)); b.disabled = h.disabled; }); });
+}
+document.querySelectorAll('#ef .seg').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const h = $(g.dataset.for); h.value = b.dataset.v; segSync(); h.dispatchEvent(new Event('change'));
+}));
+$('eI').addEventListener('change', () => { const fs = [...$('eI').files]; $('eIN').textContent = fs.length ? fs.slice(0, 2).map(f => f.name).join(', ') : '선택된 파일 없음'; updPrev(); });
+$('eS').addEventListener('change', updPrev);
 function openEditor(p) {
   editing = p || null; newImgs = null;
   $('eH').textContent = p ? '프롬프트 수정하기' : '새 프롬프트 올리기';
@@ -447,7 +468,7 @@ function openEditor(p) {
   $('eT').value = p ? p.title : ''; $('eK').value = p && p.kind === 'maker' ? 'maker' : (view() === 'maker' && !p ? 'maker' : 'prompt');
   $('eK').disabled = !!(p && !p.post);
   $('eG').value = p ? p.tags.join(', ') : ''; $('eB').value = p ? partsToText(p.parts) : '';
-  $('eI').value = ''; $('eS').value = ''; $('eP').innerHTML = p ? prevHtml(p.img) : ''; $('eErr').textContent = '';
+  $('eI').value = ''; $('eS').value = ''; $('eIN').textContent = '선택된 파일 없음'; segSync(); $('eP').innerHTML = p ? prevHtml(p.img) : ''; $('eErr').textContent = '';
   $('editor').hidden = false; document.body.style.overflow = 'hidden'; $('eT').focus();
 }
 const closeEditor = () => { $('editor').hidden = true; editing = null; document.body.style.overflow = ''; };
