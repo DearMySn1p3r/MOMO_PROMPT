@@ -121,6 +121,13 @@ main{max-width:1040px;margin:0 auto;padding:26px 24px 96px}
 .ph button svg{width:12px;height:12px}
 .rep{background:#fff;border:1px dashed var(--line2);border-radius:14px;padding:11px 12px 12px;margin:4px 0 6px}
 .rep .rh{display:flex;justify-content:space-between;align-items:center;font:600 10.5px var(--en);letter-spacing:.1em;color:var(--pink);margin-bottom:8px}
+.rep.off{padding-bottom:10px}
+.rep .rr{display:flex;align-items:center;gap:6px}
+.roff{margin:0;font-size:11.5px;color:var(--soft)}
+.rep .rh .tg{position:relative;width:36px;height:20px;border:0;border-radius:99px;background:#E9DCE1;padding:0!important;transition:background .15s}
+.tg i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
+.rep .rh .tg[aria-checked=true]{background:var(--pink)}
+.tg[aria-checked=true] i{left:18px}
 .rep .rh button{border:0;background:none;color:var(--soft);font:500 11.5px 'Paperlogy';padding:2px 4px}
 .rrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
 .rrow>b{font-size:12px;font-weight:600;color:var(--deep);min-width:52px}
@@ -310,11 +317,13 @@ try { SUB = JSON.parse(localStorage.getItem('momo-prompt-sub') || '{}') || {}; }
 const saveSub = () => { try { localStorage.setItem('momo-prompt-sub', JSON.stringify(SUB)); } catch (e) {} };
 const KO_EN = { '핑크': 'pink', '분홍': 'pink', '연분홍': 'light pink', '진분홍': 'hot pink', '빨강': 'red', '빨간': 'red', '레드': 'red', '주황': 'orange', '오렌지': 'orange', '노랑': 'yellow', '노란': 'yellow', '옐로우': 'yellow', '초록': 'green', '연두': 'light green', '민트': 'mint', '그린': 'green', '파랑': 'blue', '파란': 'blue', '블루': 'blue', '하늘': 'sky blue', '하늘색': 'sky blue', '남색': 'navy', '네이비': 'navy', '보라': 'purple', '퍼플': 'purple', '라벤더': 'lavender', '연보라': 'lavender', '검정': 'black', '검은': 'black', '블랙': 'black', '하양': 'white', '흰': 'white', '화이트': 'white', '회색': 'grey', '그레이': 'grey', '갈색': 'brown', '브라운': 'brown', '베이지': 'beige', '금색': 'gold', '골드': 'gold', '은색': 'silver', '실버': 'silver', '와인': 'wine red', '자주': 'magenta', '코랄': 'coral', '크림': 'cream', '고양이': 'cat', '강아지': 'dog', '개': 'dog', '토끼': 'rabbit', '곰': 'bear', '여우': 'fox', '늑대': 'wolf', '판다': 'panda', '다람쥐': 'squirrel', '햄스터': 'hamster', '양': 'sheep', '사슴': 'deer', '쥐': 'mouse', '너구리': 'raccoon', '호랑이': 'tiger', '사자': 'lion', '펭귄': 'penguin', '병아리': 'chick', '오리': 'duck' };
 const toEn = v => v.trim().split(/\s+/).map(w => { const m = w.match(/^(.+?)색?$/); return KO_EN[w] || (m && KO_EN[m[1]]) || w; }).join(' ');
-const subVal = k => { const v = (SUB[k] || '').trim(); return v ? toEn(v) : ''; };
+let SUB_ON = false;
+try { SUB_ON = localStorage.getItem('momo-prompt-sub-on') === '1'; } catch (e) {}
+const subVal = k => { if (!SUB_ON) return ''; const v = (SUB[k] || '').trim(); return v ? toEn(v) : ''; };
 const sub = t => t.replace(SLOT_RE, (m, k) => subVal(k) || m);
 const subHtml = t => esc(t).replace(/\(([^()]*[가-힣][^()]*)\)/g, (m, k) => { const v = subVal(k); return v ? `<mark class="sv">${esc(v)}</mark>` : `<mark class="so">${m}</mark>`; });
 const slotsOf = p => [...new Set(p.parts.flatMap(x => [...x.v.matchAll(SLOT_RE)].map(m => m[1])))];
-const QUICK = { '색상': ['핑크', '하늘색', '보라', '민트', '빨강', '검정', '하양'], '동물': ['고양이', '토끼', '강아지', '곰', '여우'], '진한 색': ['red', 'navy', 'black'], '연한 색': ['pink', 'white', 'lavender'] };
+const QUICK = { '색상': ['핑크', '하늘', '보라', '민트', '빨강', '검정', '하양'], '동물': ['고양이', '토끼', '강아지', '곰', '여우'], '진한 색': ['red', 'navy', 'black'], '연한 색': ['pink', 'white', 'lavender'] };
 const gText = (p, g) => p.parts.filter(x => !gOf(x.k) || gOf(x.k) === g).map(x => sub(x.v.trim())).join(' ');
 const SORTS = [['pop', '인기순'], ['new', '최신순'], ['old', '오래된순'], ['abc', '가나다순']];
 let sortBy = 'new';
@@ -578,7 +587,7 @@ function body(p, headId) {
     <div class="ptxt">
       <h2 ${headId ? `id="${headId}"` : ''}>${esc(p.title)}</h2>
       <p class="ptags">${p.tags.map(t => '#' + esc(t)).join(' ')}</p>
-      ${slotsOf(p).length ? `<div class="rep"><div class="rh">REPLACE<button type="button" data-rclr>지우기</button></div>${slotsOf(p).map(k => `<div class="rrow"><b>(${esc(k)})</b><input data-slot="${esc(k)}" value="${esc(SUB[k] || '')}" placeholder="예: ${esc((QUICK[k] || ['핑크'])[0])} · 한글로 써도 영어로 바뀌어요" aria-label="${esc(k)} 바꾸기"><div class="qk">${(QUICK[k] || []).map(q => `<button type="button" data-q="${esc(k)}" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`).join('')}</div>` : ''}
+      ${slotsOf(p).length ? `<div class="rep${SUB_ON ? '' : ' off'}"><div class="rh"><span>REPLACE</span><span class="rr">${SUB_ON ? '<button type="button" data-rclr>지우기</button>' : ''}<button type="button" class="tg" data-rtg role="switch" aria-checked="${SUB_ON}" aria-label="단어 바꾸기 켜기"><i></i></button></span></div>${!SUB_ON ? '<p class="roff">켜면 (색상) 같은 빈칸을 원하는 단어로 한꺼번에 바꿀 수 있어요</p>' : slotsOf(p).map(k => `<div class="rrow"><b>(${esc(k)})</b><input data-slot="${esc(k)}" value="${esc(SUB[k] || '')}" placeholder="예: ${esc((QUICK[k] || ['핑크'])[0])} · 한글로 써도 영어로 바뀌어요" aria-label="${esc(k)} 바꾸기"><div class="qk">${(QUICK[k] || []).map(q => `<button type="button" data-q="${esc(k)}" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`).join('')}</div>` : ''}
       ${p.parts.map((x, i) => `<div class="ph"><b>[ ${esc(x.k)} ]</b><button type="button" data-cp="${i}" aria-label="${esc(x.k)} 복사">${COPY}복사</button></div><pre class="part">${subHtml(x.v)}</pre>`).join('')}
       ${hasMF(p) ? `<div class="gbtns"><button type="button" class="btn" data-g="m">${COPY}남캐 복사</button><button type="button" class="btn" data-g="f">${COPY}여캐 복사</button></div>` : ''}
       <div class="acts">
@@ -594,6 +603,12 @@ function wireRep(root, p) {
   const setV = (k, v) => { SUB[k] = v; saveSub(); refreshParts(root, p); };
   root.querySelectorAll('[data-slot]').forEach(inp => inp.addEventListener('input', () => setV(inp.dataset.slot, inp.value)));
   root.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const inp = [...root.querySelectorAll('[data-slot]')].find(i => i.dataset.slot === b.dataset.q); if (inp) inp.value = b.dataset.v; setV(b.dataset.q, b.dataset.v); });
+  const t = root.querySelector('[data-rtg]');
+  if (t) t.onclick = () => {
+    SUB_ON = !SUB_ON; try { localStorage.setItem('momo-prompt-sub-on', SUB_ON ? '1' : '0'); } catch (e) {}
+    if (!$('detail').hidden && curId) openDetail(curId, true);
+    if (!$('randomView').hidden && rId) drawRandom(rId);
+  };
   const c = root.querySelector('[data-rclr]'); if (c) c.onclick = () => { root.querySelectorAll('[data-slot]').forEach(i => { i.value = ''; delete SUB[i.dataset.slot]; }); saveSub(); refreshParts(root, p); };
 }
 function wireCopy(root, p) {
